@@ -920,7 +920,7 @@
         <div class="form-group"><label>Adresse d'intervention *</label><input type="text" name="adresse" placeholder="Numéro et rue" required></div>
         <div class="form-group"><label>Ville *</label><input type="text" name="ville" placeholder="Votre ville" required></div>
         <div class="form-group"><label>Téléphone *</label><input type="tel" name="telephone" placeholder="06 XX XX XX XX" required></div>
-        <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="votre@email.com"></div>
+        <div class="form-group"><label>Email *</label><input type="email" name="email" placeholder="votre@email.com" required></div>
         <div style="border-top:1px solid #e0e0e0;margin:1rem 0;"></div>
         <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a88d8;margin-bottom:.8rem;">Informations sur le véhicule</p>
         <div class="form-group"><label>Type de véhicule *</label><input type="text" name="type_vehicule" id="rdvVehiculeVisible" placeholder="Ex : Renault Clio, Peugeot 308..." required></div>
@@ -932,6 +932,15 @@
             <option>Après-midi</option>
             <option>Fin de journée</option>
           </select>
+        </div>
+        <div class="form-group">
+          <label>Mode de paiement *</label>
+          <select name="paiement" required>
+            <option value="" disabled selected>Sélectionner</option>
+            <option>Espèces</option>
+            <option>Virement</option>
+          </select>
+          <small style="display:block;margin-top:6px;color:#888;font-size:12px;">Le paiement se fait sur place, après la prestation.</small>
         </div>
         <div class="form-group"><label>Message (optionnel)</label><textarea name="message" placeholder="Décrivez l'état de votre véhicule : taches, odeurs, poils d'animaux, état général..."></textarea></div>
         <button type="submit" class="modal-submit">Envoyer ma demande</button>
@@ -960,6 +969,7 @@
     <div class="modal-body">
       <form action="https://formspree.io/f/maqlboyb" method="POST" id="rdvTextileForm" onsubmit="rdvTextileSubmit(event)">
         <input type="hidden" name="prestation" id="rdvTextilePackInput">
+        <input type="hidden" name="_replyto" id="rdvTextileReplyTo">
         <input type="hidden" name="_subject" id="rdvTextileSubject" value="Nouvelle demande Textile - Hugo Clean Auto">
         <div class="form-row">
           <div class="form-group"><label>Nom *</label><input type="text" name="nom" placeholder="Votre nom" required></div>
@@ -968,7 +978,7 @@
         <div class="form-group"><label>Adresse d'intervention *</label><input type="text" name="adresse" placeholder="Numéro et rue" required></div>
         <div class="form-group"><label>Ville *</label><input type="text" name="ville" placeholder="Votre ville" required></div>
         <div class="form-group"><label>Téléphone *</label><input type="tel" name="telephone" placeholder="06 XX XX XX XX" required></div>
-        <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="votre@email.com"></div>
+        <div class="form-group"><label>Email *</label><input type="email" name="email" placeholder="votre@email.com" required></div>
         <div class="form-group">
           <label>Créneau souhaité</label>
           <select name="creneau">
@@ -977,6 +987,15 @@
             <option>Après-midi</option>
             <option>Fin de journée</option>
           </select>
+        </div>
+        <div class="form-group">
+          <label>Mode de paiement *</label>
+          <select name="paiement" required>
+            <option value="" disabled selected>Sélectionner</option>
+            <option>Espèces</option>
+            <option>Virement</option>
+          </select>
+          <small style="display:block;margin-top:6px;color:#888;font-size:12px;">Le paiement se fait sur place, après la prestation.</small>
         </div>
         <div class="form-group"><label>Décrivez votre demande *</label><textarea name="message" rows="4" placeholder="Décrivez votre demande : type de textile, dimensions, état, taches..." required></textarea></div>
         <button type="submit" class="modal-submit">Envoyer ma demande</button>
@@ -1199,6 +1218,15 @@
   window.rdvTextileSubmit = function(e) {
     e.preventDefault();
     var form = document.getElementById("rdvTextileForm");
+    var email = form.querySelector("input[name='email']");
+    if (email && document.getElementById("rdvTextileReplyTo")) document.getElementById("rdvTextileReplyTo").value = email.value;
+    // Envoi en parallèle vers Make (tableau Google Sheets)
+    try {
+      var fdMake = new FormData(form);
+      fdMake.append("pack", document.getElementById("rdvTextilePackInput").value);
+      fdMake.append("vehicule", "Textile");
+      fetch(MAKE_WEBHOOK_URL, { method:"POST", mode:"no-cors", body:fdMake });
+    } catch(err) {}
     fetch(form.action, { method:"POST", body:new FormData(form), headers:{"Accept":"application/json"} })
       .then(function() { form.style.display="none"; document.getElementById("rdvTextileSuccess").style.display="block"; })
       .catch(function() { form.style.display="none"; document.getElementById("rdvTextileSuccess").style.display="block"; });
